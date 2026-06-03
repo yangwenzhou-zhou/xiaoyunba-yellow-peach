@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>盛家坝下云坝 · 高山黄桃</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: #fef7f0;
+      color: #333;
+      padding-bottom: 68px;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 0; }
+
+    /* ===== 页面切换 ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== 顶部栏 ===== */
+    .top-bar {
+      background: linear-gradient(90deg, #ff8a50, #ff6f3c);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .top-bar .logo { font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+    .top-bar .actions { display: flex; gap: 18px; }
+    .top-bar .actions span { font-size: 13px; opacity: .9; cursor: pointer; }
+
+    /* ===== Banner ===== */
+    .banner {
+      position: relative; width: 100%; height: 200px; overflow: hidden;
+    }
+    .banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ===== Section ===== */
+    .section {
+      background: #fff;
+      margin: 10px 12px 0;
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 1px 8px rgba(0,0,0,.04);
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #222;
+      padding-left: 10px;
+      border-left: 3px solid #ff8a50;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: #999;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    /* ===== 首页: 产地头图 ===== */
+    .origin-header {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #fff5eb, #ffe8d6);
+      margin: 10px 12px 0; border-radius: 14px; padding: 16px;
+    }
+    .origin-header .badge {
+      background: #ff8a50; color: #fff; font-size: 11px;
+      padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: 4px;
+    }
+    .origin-header h1 { font-size: 20px; color: #222; }
+    .origin-header p { font-size: 12px; color: #888; margin-top: 2px; }
+    .origin-header .tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .origin-header .tags span {
+      background: #fff; color: #ff6f3c; font-size: 10px;
+      padding: 2px 8px; border-radius: 10px; border: 1px solid #ffd5b6;
+    }
+    .origin-header .big-icon { font-size: 50px; line-height: 1; }
+
+    /* ===== 首页: 特点网格 ===== */
+    .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .feature-grid .item {
+      background: #fef9f4; border-radius: 10px; padding: 14px 10px; text-align: center;
+    }
+    .feature-grid .item .e { font-size: 28px; }
+    .feature-grid .item h4 { font-size: 13px; color: #333; margin-top: 4px; }
+    .feature-grid .item p { font-size: 11px; color: #999; margin-top: 2px; line-height: 1.5; }
+
+    /* ===== 首页: 产地详情行 ===== */
+    .detail-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .detail-row:last-child { margin-bottom: 0; }
+    .detail-row .tag {
+      background: #fff0e6; color: #ff6f3c; font-size: 11px;
+      padding: 2px 8px; border-radius: 8px; white-space: nowrap; min-width: 48px; text-align: center;
+    }
+    .detail-row .txt { font-size: 13px; color: #555; line-height: 1.5; }
+
+    /* ===== 首页: 规格 ===== */
+    .spec-item {
+      display: flex; align-items: center; gap: 12px;
+      background: #fef9f4; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .spec-item:last-child { margin-bottom: 0; }
+    .spec-item .thumb {
+      width: 64px; height: 64px; border-radius: 10px;
+      background: linear-gradient(135deg, #fddcb5, #fcc489);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 30px;
+    }
+    .spec-item .info { flex: 1; }
+    .spec-item .info h3 { font-size: 14px; color: #222; }
+    .spec-item .info .desc { font-size: 11px; color: #aaa; margin-top: 1px; }
+    .spec-item .info .price { font-size: 18px; color: #ff6f3c; font-weight: 700; margin-top: 4px; }
+    .spec-item .info .price small { font-size: 12px; font-weight: 400; color: #999; }
+
+    /* ===== 首页: 评价 ===== */
+    .rv { background: #faf5f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .rv:last-child { margin-bottom: 0; }
+    .rv .user { display: flex; align-items: center; gap: 8px; }
+    .rv .user .av {
+      width: 32px; height: 32px; border-radius: 50%; background: #ffd5b6;
+      display: flex; align-items: center; justify-content: center;
+      color: #ff6f3c; font-size: 14px; font-weight: 700;
+    }
+    .rv .user .nm { font-size: 13px; font-weight: 500; }
+    .rv .user .st { color: #f9a825; font-size: 12px; margin-left: auto; }
+    .rv .txt { font-size: 12px; color: #555; margin-top: 6px; line-height: 1.5; }
+    .rv .dt { font-size: 10px; color: #bbb; margin-top: 3px; }
+
+    /* ===== 首页: 常见问题 ===== */
+    .faq { border-bottom: 1px solid #f0ebe6; padding: 12px 0; }
+    .faq:last-child { border-bottom: none; }
+    .faq .q { font-size: 13px; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; }
+    .faq .q .arw { transition: .3s; color: #bbb; font-size: 12px; }
+    .faq .q .arw.open { transform: rotate(180deg); }
+    .faq .a { font-size: 12px; color: #888; line-height: 1.6; margin-top: 6px; display: none; }
+    .faq .a.open { display: block; }
+
+    /* ===== 下单页: 表单 ===== */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { font-size: 13px; font-weight: 500; color: #333; display: block; margin-bottom: 5px; }
+    .form-group label .req { color: #ff4444; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #eee; border-radius: 10px;
+      font-size: 14px; outline: none; transition: .2s; background: #fff;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: #ff8a50; }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+    .form-group .tip { font-size: 11px; color: #bbb; margin-top: 3px; }
+
+    .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ===== 下单页: 商品选择 ===== */
+    .order-spec {
+      display: flex; align-items: center; gap: 10px;
+      background: #fef9f4; border-radius: 10px; padding: 10px; margin-bottom: 8px;
+    }
+    .order-spec:last-child { margin-bottom: 0; }
+    .order-spec .os-info { flex: 1; }
+    .order-spec .os-info h4 { font-size: 13px; }
+    .order-spec .os-info .os-price { font-size: 15px; color: #ff6f3c; font-weight: 700; }
+    .order-spec .os-qty { display: flex; align-items: center; gap: 10px; }
+    .order-spec .os-qty button {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid #ddd; background: #fff; font-size: 16px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .order-spec .os-qty button:active { background: #f0ebe6; }
+    .order-spec .os-qty span { font-size: 14px; min-width: 20px; text-align: center; }
+
+    /* ===== 下单页: 支付方式 ===== */
+    .pay-options { display: flex; gap: 10px; }
+    .pay-option {
+      flex: 1; text-align: center; padding: 12px 8px;
+      border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: .2s;
+    }
+    .pay-option.selected { border-color: #ff8a50; background: #fff5eb; }
+    .pay-option .po-icon { font-size: 24px; }
+    .pay-option .po-label { font-size: 13px; font-weight: 500; margin-top: 4px; }
+    .pay-option .po-desc { font-size: 11px; color: #999; margin-top: 2px; }
+
+    /* ===== 下单页: 金额汇总 ===== */
+    .total-box {
+      background: #fef9f4; border-radius: 12px; padding: 14px; margin-top: 10px;
+    }
+    .total-box .tb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0; font-size: 13px; color: #555;
+    }
+    .total-box .tb-row.tb-final {
+      border-top: 1px solid #eee; margin-top: 6px; padding-top: 10px;
+      font-size: 16px; font-weight: 700; color: #ff6f3c;
+    }
+    .total-box .tb-row.tb-final span:last-child { font-size: 22px; }
+
+    /* ===== 下单页: 提交按钮 ===== */
+    .btn-order {
+      width: 100%; margin-top: 16px;
+      background: linear-gradient(135deg, #ff8a50, #ff6f3c);
+      color: #fff; border: none; padding: 14px;
+      border-radius: 12px; font-size: 16px; font-weight: 600;
+      cursor: pointer; transition: .2s;
+    }
+    .btn-order:active { transform: scale(.97); }
+    .btn-order:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* ===== 订单页 ===== */
+    .order-card {
+      background: #fff; border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; border: 1px solid #f0ebe6;
+    }
+    .order-card .oc-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: #888; padding-bottom: 8px;
+      border-bottom: 1px solid #f5f0eb; margin-bottom: 10px;
+    }
+    .order-card .oc-header .oc-status {
+      color: #ff6f3c; font-weight: 600; font-size: 13px;
+    }
+    .order-card .oc-body .oc-item {
+      display: flex; justify-content: space-between;
+      font-size: 13px; color: #555; padding: 3px 0;
+    }
+    .order-card .oc-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #f5f0eb;
+    }
+    .order-card .oc-footer .oc-total { font-size: 16px; font-weight: 700; color: #ff6f3c; }
+    .order-card .oc-footer .oc-pay {
+      background: #ff6f3c; color: #fff; border: none;
+      padding: 6px 16px; border-radius: 16px; font-size: 12px; cursor: pointer;
+    }
+    .order-card .oc-footer .oc-pay.done { background: #bbb; cursor: default; }
+    .order-empty {
+      text-align: center; padding: 60px 20px; color: #ccc;
+    }
+    .order-empty .oe-icon { font-size: 48px; }
+    .order-empty p { margin-top: 10px; font-size: 14px; }
+
+    /* ===== 底部导航 ===== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #fff; display: flex; align-items: center;
+      justify-content: space-around;
+      border-top: 1px solid #f0ebe6; z-index: 100;
+    }
+    .bottom-nav .item {
+      text-align: center; color: #bbb; font-size: 10px;
+      cursor: pointer; padding: 4px 16px; transition: .2s;
+    }
+    .bottom-nav .item .ni { font-size: 22px; display: block; margin-bottom: 1px; }
+    .bottom-nav .item.active { color: #ff6f3c; }
+    .bottom-nav .item .badge {
+      background: #ff4444; color: #fff; font-size: 10px;
+      padding: 1px 6px; border-radius: 10px; margin-left: 2px;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(0,0,0,.78); color: #fff;
+      padding: 16px 28px; border-radius: 12px; font-size: 14px;
+      z-index: 300; display: none; text-align: center; max-width: 280px;
+      line-height: 1.6;
+    }
+    .toast.show { display: block; animation: ti .25s ease; }
+    @keyframes ti { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+
+    /* ===== 输入组 ===== */
+    .input-group { display: flex; gap: 8px; }
+    .input-group input { flex: 1; }
+
+    /* ===== 响应式 ===== */
+    @media (min-width: 500px) {
+      body { max-width: 480px; margin: 0 auto; background: #f0e8e0; }
+      .bottom-nav { max-width: 480px; left: 50%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== 顶部栏 ===== -->
+<div class="top-bar">
+  <div class="logo">🍑 下云坝黄桃</div>
+  <div class="actions">
+    <span onclick="showToast('📞 客服电话: 138-XXXX-XXXX\n微信同号')">📞 联系</span>
+  </div>
+</div>
+
+<!-- ==================== 首页 ==================== -->
+<div class="page active" id="pageHome">
+  <!-- Banner -->
+  <div class="banner">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='750' height='400' viewBox='0 0 750 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23ff9a56'/%3E%3Cstop offset='100%25' style='stop-color:%23ff6f3c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='750' height='400' fill='url(%23g)'/%3E%3Ctext x='375' y='160' text-anchor='middle' font-size='80' fill='rgba(255,255,255,.2)'%3E🍑%3C/text%3E%3Ctext x='375' y='220' text-anchor='middle' font-size='22' fill='%23fff' font-weight='bold'%3E高山黄桃 · 自然成熟%3C/text%3E%3Ctext x='375' y='250' text-anchor='middle' font-size='14' fill='rgba(255,255,255,.8)'%3E海拔800米 · 山泉灌溉 · 一口爆汁%3C/text%3E%3C/svg%3E" alt="高山黄桃">
+  </div>
+
+  <!-- 产地头图 -->
+  <div class="origin-header">
+    <div style="flex:1">
+      <span class="badge">📍 湖北 · 恩施</span>
+      <h1>盛家坝 · 下云坝</h1>
+      <p>武陵山脉深处的黄金果园</p>
+      <div class="tags">
+        <span>🌊 山泉灌溉</span>
+        <span>☀️ 光照充足</span>
+        <span>🌡️ 昼夜温差大</span>
+        <span>🌱 农家有机肥</span>
+      </div>
+    </div>
+    <div class="big-icon">🏔️</div>
+  </div>
+
+  <!-- 产品特点 -->
+  <div class="section">
+    <div class="section-title">下云坝高山黄桃</div>
+    <div class="feature-grid">
+      <div class="item"><div class="e">🍑</div><h4>黄金蜜肉</h4><p>果肉金黄细嫩<br>入口即化 甜而不腻</p></div>
+      <div class="item"><div class="e">💧</div><h4>汁水充沛</h4><p>轻轻一咬<br>汁水在舌尖迸发</p></div>
+      <div class="item"><div class="e">👃</div><h4>香气浓郁</h4><p>开箱满屋果香<br>沁人心脾</p></div>
+      <div class="item"><div class="e">🥇</div><h4>颗颗精选</h4><p>人工采摘筛选<br>坏果包赔</p></div>
+    </div>
+  </div>
+
+  <!-- 品种介绍 -->
+  <div class="section">
+    <div class="section-title">🍑 品种 · 锦绣黄桃</div>
+    <p style="font-size:13px;color:#555;line-height:1.8;">
+      下云坝种植的是优质<strong>锦绣黄桃</strong>品种，成熟时果皮金黄透红，果肉澄黄晶莹，
+      肉质细腻柔软，汁水丰沛，甜度高而不腻，带有独特的蜜香。
+      每年<strong>7月下旬至8月中旬</strong>为最佳赏味期，仅售一个多月，错过等一年。
+    </p>
+  </div>
+
+  <!-- 产地溯源 -->
+  <div class="section">
+    <div class="section-title">🌿 产地溯源</div>
+    <div class="detail-row"><span class="tag">📍 位置</span><span class="txt">湖北省恩施市盛家坝镇下云坝，武陵山脉腹地，平均海拔 800 米</span></div>
+    <div class="detail-row"><span class="tag">🌤️ 气候</span><span class="txt">年均气温 15°C，昼夜温差达 10°C 以上，黄桃糖分充分积累</span></div>
+    <div class="detail-row"><span class="tag">💧 水源</span><span class="txt">引用山间天然泉水灌溉，水质纯净甘甜</span></div>
+    <div class="detail-row"><span class="tag">🌱 种植</span><span class="txt">施农家有机肥，不催熟、不膨大、不使用除草剂，自然成熟</span></div>
+    <div class="detail-row"><span class="tag">👨‍🌾 果农</span><span class="txt">世代果农精心管护，每棵树修枝疏果，确保颗颗饱满</span></div>
+  </div>
+
+  <!-- 规格价格 -->
+  <div class="section">
+    <div class="section-title">💎 规格价格 <span class="section-sub">全国包邮 · 坏果包赔</span></div>
+    <div id="homeSpecs"></div>
+  </div>
+
+  <!-- 用户评价 -->
+  <div class="section">
+    <div class="section-title">⭐ 用户好评 <span class="section-sub">累计售出 2000+ 单</span></div>
+    <div id="homeReviews"></div>
+  </div>
+
+  <!-- 常见问题 -->
+  <div class="section">
+    <div class="section-title">❓ 常见问题</div>
+    <div class="faq"><div class="q" onclick="tfaq(this)"><span>📦 什么时候发货？</span><span class="arw">▼</span></div><div class="a">每天清晨 5:00-7:00 采摘，10:00 前打包，下午统一发出。多数地区 2-3 天到货。</div></div>
+    <div class="faq"><div class="q" onclick="tfaq(this)"><span>🔁 坏了怎么办？</span><span class="arw">▼</span></div><div class="a">坏果包赔！收到后 24 小时内拍照联系客服，按比例赔付。口感等主观原因不设退换。</div></div>
+    <div class="faq"><div class="q" onclick="tfaq(this)"><span>🍑 怎么保存最好？</span><span class="arw">▼</span></div><div class="a">收到后软熟果放冰箱冷藏（0-4°C），较硬果室温放 1-2 天回软更甜。建议一周内吃完。</div></div>
+    <div class="faq"><div class="q" onclick="tfaq(this)"><span>📏 一箱大约几个？</span><span class="arw">▼</span></div><div class="a">单果 150-200g，特大果 250g+。5斤装约 12-18 个，10斤装约 25-35 个。</div></div>
+    <div class="faq"><div class="q" onclick="tfaq(this)"><span>💳 定金和全款的区别？</span><span class="arw">▼</span></div><div class="a">全款支付享 95 折优惠。定金支付先付 20 元订金锁定订单，发货前付清尾款即可，适合提前预订。</div></div>
+  </div>
+</div>
+
+<!-- ==================== 下单页 ==================== -->
+<div class="page" id="pageOrder">
+  <div class="section" style="margin-top:10px;">
+    <div class="section-title">📋 填写订单</div>
+
+    <!-- 收货信息 -->
+    <div class="form-group">
+      <label><span class="req">*</span> 收货人</label>
+      <input type="text" id="ordName" placeholder="请输入收货人姓名">
+    </div>
+    <div class="form-row2">
+      <div class="form-group">
+        <label><span class="req">*</span> 手机号</label>
+        <input type="tel" id="ordPhone" placeholder="11 位手机号" maxlength="11">
+      </div>
+      <div class="form-group">
+        <label> 微信号</label>
+        <input type="text" id="ordWechat" placeholder="选填，方便联系">
+      </div>
+    </div>
+    <div class="form-group">
+      <label><span class="req">*</span> 收货地址</label>
+      <div class="form-row2" style="margin-bottom:8px;">
+        <input type="text" id="ordProvince" placeholder="省份">
+        <input type="text" id="ordCity" placeholder="城市">
+      </div>
+      <div class="form-row2" style="margin-bottom:8px;">
+        <input type="text" id="ordDistrict" placeholder="区/县">
+        <input type="text" id="ordStreet" placeholder="街道/镇">
+      </div>
+      <textarea id="ordDetail" placeholder="详细地址（门牌号、村组等）"></textarea>
+    </div>
+
+    <!-- 选购商品 -->
+    <div class="form-group">
+      <label><span class="req">*</span> 选择商品</label>
+      <div id="orderSpecs"></div>
+    </div>
+
+    <!-- 支付方式 -->
+    <div class="form-group">
+      <label><span class="req">*</span> 支付方式</label>
+      <div class="pay-options">
+        <div class="pay-option selected" data-val="full" onclick="selPay(this)">
+          <div class="po-icon">💰</div>
+          <div class="po-label">全款支付</div>
+          <div class="po-desc">享 95 折优惠</div>
+        </div>
+        <div class="pay-option" data-val="deposit" onclick="selPay(this)">
+          <div class="po-icon">🔒</div>
+          <div class="po-label">付定金</div>
+          <div class="po-desc">仅付 ¥20 锁定名额</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 价格汇总 -->
+    <div class="total-box" id="totalBox">
+      <div class="tb-row"><span>商品小计</span><span id="tSubtotal">¥0</span></div>
+      <div class="tb-row" id="tDiscountRow"><span>全款折扣 (95折)</span><span id="tDiscount" style="color:#4caf50;">-¥0</span></div>
+      <div class="tb-row" id="tDepositRow" style="display:none;"><span>定金</span><span id="tDeposit">¥20</span></div>
+      <div class="tb-row tb-final"><span id="tFinalLabel">需付金额</span><span id="tFinal">¥0</span></div>
+      <div id="tRemainderRow" style="display:none;text-align:right;font-size:12px;color:#999;margin-top:4px;">
+        尾款: <span id="tRemainder">¥0</span>（发货前付清）
+      </div>
+    </div>
+
+    <!-- 备注 -->
+    <div class="form-group">
+      <label>📝 备注</label>
+      <textarea id="ordNote" placeholder="有什么特殊要求吗？如：送礼需要礼盒包装、指定快递等" style="min-height:50px;"></textarea>
+    </div>
+
+    <button class="btn-order" id="btnSubmit" onclick="submitOrder()">📋 提交订单</button>
+  </div>
+</div>
+
+<!-- ==================== 订单页 ==================== -->
+<div class="page" id="pageOrders">
+  <div class="section" style="margin-top:10px;">
+    <div class="section-title">📄 我的订单</div>
+    <div id="orderList"></div>
+  </div>
+</div>
+
+<!-- ===== 底部导航 ===== -->
+<div class="bottom-nav">
+  <div class="item active" onclick="switchPage('pageHome',this)">
+    <span class="ni">🏠</span> 首页
+  </div>
+  <div class="item" onclick="switchPage('pageOrder',this)">
+    <span class="ni">📋</span> 下单
+  </div>
+  <div class="item" onclick="switchPage('pageOrders',this)">
+    <span class="ni">📄</span> 订单
+    <span class="badge" id="orderBadge" style="display:none;">0</span>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ======================== 数据 ========================
+  const specs = [
+    { id: 1, name: '尝鲜装', emoji: '🍑', desc: '5斤家庭装 · 约12-18颗', price: 68, unit: '箱' },
+    { id: 2, name: '实惠装', emoji: '🍑', desc: '10斤实惠装 · 约25-35颗', price: 118, unit: '箱' },
+    { id: 3, name: '精品礼盒', emoji: '🎁', desc: '精选特大果 · 送礼首选', price: 88, unit: '盒' },
+    { id: 4, name: '整箱批发', emoji: '📦', desc: '20斤整箱 · 适合拼单/商户', price: 198, unit: '箱' },
+  ];
+
+  // 定金: 每单 20 元
+  const DEPOSIT = 20;
+
+  const reviews = [
+    { name: '张***梅', avatar: '张', stars: 5, text: '第三次回购了！黄桃又大又甜，汁水特别多，打开箱子满屋都是桃香味。下云坝的黄桃确实名不虚传！', date: '2026-05-28' },
+    { name: '李***强', avatar: '李', stars: 5, text: '给爸妈买的，他们特别爱吃。说是小时候吃的那种天然桃味，顺丰发货也快，两天就到了。', date: '2026-05-25' },
+    { name: '王***芳', avatar: '王', stars: 4, text: '个头均匀，包装很仔细没有一个坏的。甜度刚好不是齁甜那种，很清爽。', date: '2026-05-20' },
+    { name: '陈***生', avatar: '陈', stars: 5, text: '买了两箱送客户，礼盒包装很上档次。客户反馈说很好吃！', date: '2026-05-15' },
+  ];
+
+  // ======================== 状态 ========================
+  let orderQtys = {};    // { specId: qty }
+  let payMethod = 'full'; // 'full' | 'deposit'
+  let orders = JSON.parse(localStorage.getItem('peachOrders') || '[]');
+  let orderIdCounter = orders.length;
+
+  // ======================== 初始化 ========================
+  function init() {
+    specs.forEach(s => { orderQtys[s.id] = 0; });
+    renderHomeSpecs();
+    renderHomeReviews();
+    renderOrderSpecs();
+    renderOrders();
+    updateTotal();
+    updateOrderBadge();
+  }
+
+  // ======================== 首页渲染 ========================
+  function renderHomeSpecs() {
+    document.getElementById('homeSpecs').innerHTML = specs.map(s => `
+      <div class="spec-item">
+        <div class="thumb">${s.emoji}</div>
+        <div class="info">
+          <h3>${s.name}</h3>
+          <div class="desc">${s.desc}</div>
+          <div class="price">¥${s.price} <small>/ ${s.unit}</small></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderHomeReviews() {
+    document.getElementById('homeReviews').innerHTML = reviews.map(r => {
+      const stars = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars);
+      return `<div class="rv"><div class="user"><div class="av">${r.avatar}</div><span class="nm">${r.name}</span><span class="st">${stars}</span></div><div class="txt">${r.text}</div><div class="dt">${r.date}</div></div>`;
+    }).join('');
+  }
+
+  // ======================== 下单页: 商品选择 ========================
+  function renderOrderSpecs() {
+    document.getElementById('orderSpecs').innerHTML = specs.map(s => `
+      <div class="order-spec">
+        <div class="os-info">
+          <h4>${s.emoji} ${s.name}</h4>
+          <div class="os-price">¥${s.price} <span style="font-weight:400;font-size:12px;color:#999;">/ ${s.unit}</span></div>
+        </div>
+        <div class="os-qty">
+          <button onclick="chgQty(${s.id},-1)">−</button>
+          <span id="qty_${s.id}">0</span>
+          <button onclick="chgQty(${s.id},1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function chgQty(id, delta) {
+    orderQtys[id] = Math.max(0, (orderQtys[id] || 0) + delta);
+    document.getElementById('qty_' + id).textContent = orderQtys[id];
+    updateTotal();
+  }
+
+  // ======================== 下单页: 支付方式 ========================
+  function selPay(el) {
+    document.querySelectorAll('.pay-option').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    payMethod = el.dataset.val;
+    updateTotal();
+  }
+
+  // ======================== 下单页: 价格计算 ========================
+  function calcOrder() {
+    let subtotal = 0;
+    specs.forEach(s => { subtotal += s.price * (orderQtys[s.id] || 0); });
+    const isFull = payMethod === 'full';
+    const discount = isFull ? Math.round(subtotal * 0.05 * 100) / 100 : 0;
+    const final = isFull ? subtotal - discount : DEPOSIT;
+    const remainder = isFull ? 0 : subtotal;
+    return { subtotal, discount, final, remainder, isFull, hasGoods: subtotal > 0 };
+  }
+
+  function updateTotal() {
+    const c = calcOrder();
+    document.getElementById('tSubtotal').textContent = '¥' + c.subtotal.toFixed(2);
+    if (c.isFull) {
+      document.getElementById('tDiscountRow').style.display = '';
+      document.getElementById('tDiscount').textContent = '-¥' + c.discount.toFixed(2);
+      document.getElementById('tDepositRow').style.display = 'none';
+      document.getElementById('tRemainderRow').style.display = 'none';
+      document.getElementById('tFinalLabel').textContent = '需付金额';
+    } else {
+      document.getElementById('tDiscountRow').style.display = 'none';
+      document.getElementById('tDepositRow').style.display = '';
+      document.getElementById('tDeposit').textContent = '¥' + DEPOSIT;
+      document.getElementById('tFinalLabel').textContent = '需付定金';
+      document.getElementById('tRemainderRow').style.display = '';
+      document.getElementById('tRemainder').textContent = '¥' + c.remainder.toFixed(2);
+    }
+    document.getElementById('tFinal').textContent = '¥' + c.final.toFixed(2);
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = !c.hasGoods;
+    btn.textContent = c.isFull ? '📋 提交订单 · ¥' + c.final.toFixed(2) : '📋 提交定金 · ¥' + c.final.toFixed(2);
+  }
+
+  // ======================== 提交订单 ========================
+  function submitOrder() {
+    const c = calcOrder();
+    if (!c.hasGoods) { showToast('请至少选择一件商品'); return; }
+
+    // 校验收货信息
+    const name = document.getElementById('ordName').value.trim();
+    const phone = document.getElementById('ordPhone').value.trim();
+    const province = document.getElementById('ordProvince').value.trim();
+    const city = document.getElementById('ordCity').value.trim();
+    const district = document.getElementById('ordDistrict').value.trim();
+    const street = document.getElementById('ordStreet').value.trim();
+    const detail = document.getElementById('ordDetail').value.trim();
+    const wechat = document.getElementById('ordWechat').value.trim();
+    const note = document.getElementById('ordNote').value.trim();
+
+    if (!name) { showToast('请输入收货人姓名'); return; }
+    if (!phone || !/^1\d{10}$/.test(phone)) { showToast('请输入正确的11位手机号'); return; }
+    if (!province || !city) { showToast('请输入省份和城市'); return; }
+    if (!detail) { showToast('请输入详细地址'); return; }
+
+    const address = province + city + (district ? ' ' + district : '') + (street ? ' ' + street : '') + ' ' + detail;
+
+    // 构建订单
+    const items = specs.filter(s => (orderQtys[s.id] || 0) > 0).map(s => ({
+      name: s.name, emoji: s.emoji, price: s.price, qty: orderQtys[s.id], unit: s.unit
+    }));
+
+    orderIdCounter++;
+    const now = new Date();
+    const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+    const timeStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+    const order = {
+      id: 'ORD' + String(orderIdCounter).padStart(4,'0'),
+      date: dateStr,
+      time: timeStr,
+      name, phone, wechat, address, note,
+      items,
+      payMethod: c.isFull ? '全款' : '定金',
+      subtotal: c.subtotal,
+      discount: c.discount,
+      deposit: c.isFull ? 0 : DEPOSIT,
+      final: c.final,
+      remainder: c.remainder,
+      status: c.isFull ? '已付款 (待发货)' : '已付定金 (待付尾款)',
+      payDone: false,
+    };
+
+    orders.unshift(order);
+    localStorage.setItem('peachOrders', JSON.stringify(orders));
+
+    // 清空表单
+    specs.forEach(s => { orderQtys[s.id] = 0; });
+    renderOrderSpecs();
+    updateTotal();
+    document.getElementById('ordName').value = '';
+    document.getElementById('ordPhone').value = '';
+    document.getElementById('ordWechat').value = '';
+    document.getElementById('ordProvince').value = '';
+    document.getElementById('ordCity').value = '';
+    document.getElementById('ordDistrict').value = '';
+    document.getElementById('ordStreet').value = '';
+    document.getElementById('ordDetail').value = '';
+    document.getElementById('ordNote').value = '';
+
+    renderOrders();
+    updateOrderBadge();
+    switchPage('pageOrders', document.querySelector('.bottom-nav .item:nth-child(3)'));
+
+    // 模拟支付弹窗
+    const payInfo = c.isFull
+      ? `全款 ¥${c.final.toFixed(2)}`
+      : `定金 ¥${DEPOSIT}（尾款 ¥${c.remainder.toFixed(2)} 发货前付清）`;
+    showToast(`🎉 订单提交成功！\n订单号: ${order.id}\n支付方式: ${payInfo}\n\n客服将尽快与您联系确认收货信息`);
+  }
+
+  // ======================== 订单列表 ========================
+  function renderOrders() {
+    const container = document.getElementById('orderList');
+    if (orders.length === 0) {
+      container.innerHTML = '<div class="order-empty"><div class="oe-icon">📋</div><p>还没有订单<br>快去下单吧 🍑</p></div>';
+      return;
+    }
+    container.innerHTML = orders.map(o => {
+      const itemsHtml = o.items.map(i =>
+        `<div class="oc-item"><span>${i.emoji} ${i.name} × ${i.qty}${i.unit}</span><span>¥${(i.price * i.qty).toFixed(2)}</span></div>`
+      ).join('');
+      const payBtn = o.payMethod === '定金' && o.remainder > 0
+        ? `<button class="oc-pay" onclick="payRemainder('${o.id}')">付尾款 ¥${o.remainder.toFixed(2)}</button>`
+        : (o.payMethod === '定金' ? `<button class="oc-pay done">尾款已付</button>` : '');
+      return `
+        <div class="order-card">
+          <div class="oc-header">
+            <span>${o.date} ${o.time}</span>
+            <span class="oc-status">${o.status}</span>
+          </div>
+          <div class="oc-body">
+            ${itemsHtml}
+            <div class="oc-item"><span>支付方式</span><span>${o.payMethod}</span></div>
+            <div class="oc-item"><span>收货人</span><span>${o.name} ${o.phone}</span></div>
+            <div class="oc-item"><span>地址</span><span style="text-align:right;max-width:180px;">${o.address}</span></div>
+            ${o.note ? `<div class="oc-item"><span>备注</span><span>${o.note}</span></div>` : ''}
+          </div>
+          <div class="oc-footer">
+            <span class="oc-total">¥${o.final.toFixed(2)}</span>
+            <div style="display:flex;gap:6px;">
+              ${payBtn}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function payRemainder(id) {
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+    if (confirm(`确认支付尾款 ¥${o.remainder.toFixed(2)} 吗？\n订单: ${o.id}`)) {
+      o.status = '已付尾款 (待发货)';
+      o.remainder = 0;
+      localStorage.setItem('peachOrders', JSON.stringify(orders));
+      renderOrders();
+      showToast(`✅ 尾款支付成功！\n订单 ${o.id}\n等待发货 🚚`);
+    }
+  }
+
+  function updateOrderBadge() {
+    const badge = document.getElementById('orderBadge');
+    if (orders.length > 0) {
+      badge.textContent = orders.length;
+      badge.style.display = '';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  // ======================== 页面切换 ========================
+  function switchPage(pageId, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelectorAll('.bottom-nav .item').forEach(i => i.classList.remove('active'));
+    if (el) el.classList.add('active');
+    window.scrollTo({ top: 0 });
+  }
+
+  // ======================== 常见问题 ========================
+  function tfaq(el) {
+    const a = el.nextElementSibling;
+    const arw = el.querySelector('.arw');
+    a.classList.toggle('open');
+    arw.classList.toggle('open');
+  }
+
+  // ======================== Toast ========================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ======================== 启动 ========================
+  init();
+</script>
+</body>
+</html>
